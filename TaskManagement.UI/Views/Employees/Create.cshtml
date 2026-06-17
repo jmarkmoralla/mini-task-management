@@ -1,0 +1,63 @@
+@{
+    ViewBag.Title = "Create Employee";
+}
+
+<h2>Create New Employee</h2>
+
+<form id="createEmployeeForm">
+    <div class="form-group">
+        <label for="employeeNo">Employee No</label>
+        <input type="text" class="form-control" id="employeeNo" name="employeeNo" required>
+    </div>
+    <div class="form-group">
+        <label for="firstName">First Name</label>
+        <input type="text" class="form-control" id="firstName" name="firstName" required>
+    </div>
+    <div class="form-group">
+        <label for="lastName">Last Name</label>
+        <input type="text" class="form-control" id="lastName" name="lastName" required>
+    </div>
+    <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" class="form-control" id="email" name="email" required>
+    </div>
+    <div class="form-check mb-3">
+        <input type="checkbox" class="form-check-input" id="isActive" checked>
+        <label class="form-check-label" for="isActive">Active</label>
+    </div>
+    <button type="submit" class="btn btn-primary">Create Employee</button>
+    <a href="/Employees/Index" class="btn btn-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#createEmployeeForm').on('submit', function (e) {
+                e.preventDefault();
+                var data = {
+                    employeeNo: $('#employeeNo').val(),
+                    firstName: $('#firstName').val(),
+                    lastName: $('#lastName').val(),
+                    email: $('#email').val(),
+                    isActive: $('#isActive').is(':checked')
+                };
+
+                $.ajax({
+                    url: apiBaseUrl + '/api/employees',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(data),
+                    success: function () {
+                        alert('Employee created successfully!');
+                        window.location.href = '/Employees/Index';
+                    },
+                    error: function (xhr) {
+                        var msg = 'Error creating employee';
+                        if (xhr.responseJSON && xhr.responseJSON.message) msg += ': ' + xhr.responseJSON.message;
+                        alert(msg);
+                    }
+                });
+            });
+        });
+    </script>
+}

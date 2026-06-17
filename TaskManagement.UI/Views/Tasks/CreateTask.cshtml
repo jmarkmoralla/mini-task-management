@@ -1,0 +1,48 @@
+﻿@{
+    ViewBag.Title = "Create Task";
+}
+
+<h2>Create New Task</h2>
+
+<form id="createTaskForm">
+    <div class="form-group">
+        <label for="title">Title</label>
+        <input type="text" class="form-control" id="title" name="title" required>
+    </div>
+    <div class="form-group">
+        <label for="description">Description</label>
+        <textarea class="form-control" id="description" name="description" rows="4"></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Create Task</button>
+    <a href="/Tasks/Index" class="btn btn-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+    <script>$(document).ready(function () {
+            $('#createTaskForm').on('submit', function (e) {
+                e.preventDefault();
+                var data = {
+                    title: $('#title').val(),
+                    description: $('#description').val()
+                };
+
+                $.ajax({
+                    url: apiBaseUrl + '/api/tasks',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(data),
+                    success: function () {
+                        alert('Task created successfully!');
+                        window.location.href = '/Tasks/Index';
+                    },
+                    error: function (xhr) {
+                        var msg = 'Error creating task';
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            msg += ': ' + xhr.responseJSON.message;
+                        }
+                        alert(msg);
+                    }
+                });
+            });
+        });</script>
+}

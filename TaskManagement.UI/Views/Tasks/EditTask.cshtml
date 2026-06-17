@@ -1,0 +1,67 @@
+﻿@{
+    ViewBag.Title = "Edit Task";
+}
+
+<h2>Edit Task</h2>
+
+<form id="editTaskForm">
+    <div class="form-group">
+        <label for="title">Title</label>
+        <input type="text" class="form-control" id="title" name="title" required>
+    </div>
+    <div class="form-group">
+        <label for="description">Description</label>
+        <textarea class="form-control" id="description" name="description" rows="4"></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Update Task</button>
+    <a href="/Tasks/Index" class="btn btn-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            var taskId = @ViewBag.TaskId;
+            loadTaskData(taskId);
+
+            $('#editTaskForm').on('submit', function (e) {
+                e.preventDefault();
+                var data = {
+                    title: $('#title').val(),
+                    description: $('#description').val()
+                };
+
+                $.ajax({
+                    url: apiBaseUrl + '/api/tasks/' + taskId,
+                    type: 'PUT',
+                    contentType: 'application/json',
+                    data: JSON.stringify(data),
+                    success: function () {
+                        alert('Task updated successfully!');
+                        window.location.href = '/Tasks/Index';
+                    },
+                    error: function (xhr) {
+                        var msg = 'Error updating task';
+                        if (xhr.responseJSON && xhr.responseJSON.message) msg += ': ' + xhr.responseJSON.message;
+                        alert(msg);
+                    }
+                });
+            });
+        });
+
+        function loadTaskData(taskId) {
+            $.ajax({
+                url: apiBaseUrl + '/api/tasks/' + taskId,
+                type: 'GET',
+                success: function (data) {
+                    $('#title').val(data.title);
+                    $('#description').val(data.description);
+                },
+                error: function (xhr) {
+                    var msg = 'Error loading task';
+                    if (xhr.responseJSON && xhr.responseJSON.message) msg += ': ' + xhr.responseJSON.message;
+                    alert(msg);
+                }
+            });
+        }
+    </script>
+}

@@ -1,0 +1,14 @@
+D:\My Files\SOURCE CODES\mock-code\TaskManagement\TaskManagement.Data\bin\Debug\net6.0\TaskManagement.Data.deps.json
+D:\My Files\SOURCE CODES\mock-code\TaskManagement\TaskManagement.Data\bin\Debug\net6.0\TaskManagement.Data.runtimeconfig.json
+D:\My Files\SOURCE CODES\mock-code\TaskManagement\TaskManagement.Data\bin\Debug\net6.0\TaskManagement.Data.dll
+D:\My Files\SOURCE CODES\mock-code\TaskManagement\TaskManagement.Data\bin\Debug\net6.0\TaskManagement.Data.pdb
+D:\My Files\SOURCE CODES\mock-code\TaskManagement\TaskManagement.Data\obj\Debug\net6.0\TaskManagement.Data.csproj.AssemblyReference.cache
+D:\My Files\SOURCE CODES\mock-code\TaskManagement\TaskManagement.Data\obj\Debug\net6.0\TaskManagement.Data.GeneratedMSBuildEditorConfig.editorconfig
+D:\My Files\SOURCE CODES\mock-code\TaskManagement\TaskManagement.Data\obj\Debug\net6.0\TaskManagement.Data.AssemblyInfoInputs.cache
+D:\My Files\SOURCE CODES\mock-code\TaskManagement\TaskManagement.Data\obj\Debug\net6.0\TaskManagement.Data.AssemblyInfo.cs
+D:\My Files\SOURCE CODES\mock-code\TaskManagement\TaskManagement.Data\obj\Debug\net6.0\TaskManagement.Data.csproj.CoreCompileInputs.cache
+D:\My Files\SOURCE CODES\mock-code\TaskManagement\TaskManagement.Data\obj\Debug\net6.0\TaskManagement.Data.dll
+D:\My Files\SOURCE CODES\mock-code\TaskManagement\TaskManagement.Data\obj\Debug\net6.0\refint\TaskManagement.Data.dll
+D:\My Files\SOURCE CODES\mock-code\TaskManagement\TaskManagement.Data\obj\Debug\net6.0\TaskManagement.Data.pdb
+D:\My Files\SOURCE CODES\mock-code\TaskManagement\TaskManagement.Data\obj\Debug\net6.0\TaskManagement.Data.genruntimeconfig.cache
+D:\My Files\SOURCE CODES\mock-code\TaskManagement\TaskManagement.Data\obj\Debug\net6.0\ref\TaskManagement.Data.dll

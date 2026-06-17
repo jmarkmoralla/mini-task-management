@@ -1,0 +1,80 @@
+@{
+    ViewBag.Title = "Employees";
+}
+
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2>Employees</h2>
+    </div>
+    <div class="col-md-4 text-right">
+        @Html.ActionLink("Create New Employee", "Create", "Employees", null, new { @class = "btn btn-primary" })
+    </div>
+</div>
+
+<div id="employeesList">
+    <div class="alert alert-info">Loading employees...</div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            loadEmployees();
+        });
+
+        function loadEmployees() {
+            $.ajax({
+                url: apiBaseUrl + '/api/employees',
+                type: 'GET',
+                success: function (data) {
+                    displayEmployees(data);
+                },
+                error: function (xhr) {
+                    var msg = 'Error loading employees';
+                    if (xhr.responseJSON && xhr.responseJSON.message) msg += ': ' + xhr.responseJSON.message;
+                    $('#employeesList').html('<div class="alert alert-danger">' + msg + '</div>');
+                }
+            });
+        }
+
+        function displayEmployees(employees) {
+            var html = '';
+            if (employees.length === 0) {
+                html = '<div class="alert alert-info">No employees found.</div>';
+            } else {
+                html += '<table class="table table-striped">';
+                html += '<thead><tr><th>Employee No</th><th>Name</th><th>Email</th><th>Active</th><th>Actions</th></tr></thead><tbody>';
+                employees.forEach(function (emp) {
+                    html += '<tr>';
+                    html += '<td>' + emp.employeeNo + '</td>';
+                    html += '<td>' + emp.firstName + ' ' + emp.lastName + '</td>';
+                    html += '<td>' + emp.email + '</td>';
+                    html += '<td>' + (emp.isActive ? '<span class="badge badge-success">Active</span>' : '<span class="badge badge-secondary">Inactive</span>') + '</td>';
+                    html += '<td>';
+                    html += '<a href="/Employees/Edit/' + emp.employeeId + '" class="btn btn-sm btn-warning">Edit</a> ';
+                    html += '<button onclick="deleteEmployee(' + emp.employeeId + ')" class="btn btn-sm btn-danger">Delete</button>';
+                    html += '</td>';
+                    html += '</tr>';
+                });
+                html += '</tbody></table>';
+            }
+            $('#employeesList').html(html);
+        }
+
+        function deleteEmployee(id) {
+            if (confirm('Are you sure you want to delete this employee?')) {
+                $.ajax({
+                    url: apiBaseUrl + '/api/employees/' + id,
+                    type: 'DELETE',
+                    success: function () {
+                        loadEmployees();
+                    },
+                    error: function (xhr) {
+                        var msg = 'Error deleting employee';
+                        if (xhr.responseJSON && xhr.responseJSON.message) msg += ': ' + xhr.responseJSON.message;
+                        alert(msg);
+                    }
+                });
+            }
+        }
+    </script>
+}

@@ -1,0 +1,247 @@
+﻿@{
+    ViewBag.Title = "Task Details";
+}
+
+<h2 id="taskTitle">Task Details</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="card-title" id="title"></h5>
+        <p class="card-text" id="description"></p>
+        <p><strong>Status:</strong> <span class="badge" id="status"></span></p>
+        <p><strong>Created:</strong> <span id="createdAt"></span></p>
+    </div>
+</div>
+
+<h3>Task Items</h3>
+<button class="btn btn-primary mb-3" onclick="showAddItemForm()">Add Item</button>
+
+<div id="addItemForm" style="display: none;" class="card mb-4">
+    <div class="card-body">
+        <h5>Add New Item</h5>
+        <div class="form-group">
+            <label for="itemName">Item Name</label>
+            <input type="text" class="form-control" id="itemName" name="itemName">
+        </div>
+        <div class="form-group">
+            <label for="employeeId">Assign Employee (Optional)</label>
+            <select class="form-control" id="employeeId" name="employeeId">
+                <option value="">Select an employee</option>
+            </select>
+        </div>
+        <button type="button" class="btn btn-success" onclick="addTaskItem()">Add Item</button>
+        <button type="button" class="btn btn-secondary" onclick="hideAddItemForm()">Cancel</button>
+    </div>
+</div>
+
+<div id="taskItemsList"></div>
+
+<div class="modal fade" id="editItemModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Task Item</h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editItemId">
+                <div class="form-group">
+                    <label for="editItemName">Item Name</label>
+                    <input type="text" class="form-control" id="editItemName">
+                </div>
+                <div class="form-group">
+                    <label for="editItemStatus">Status</label>
+                    <select class="form-control" id="editItemStatus">
+                        <option value="New">New</option>
+                        <option value="InProgress">In Progress</option>
+                        <option value="Done">Done</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editItemEmployee">Assign Employee</label>
+                    <select class="form-control" id="editItemEmployee">
+                        <option value="">Unassigned</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveTaskItem()">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <a href="/Tasks/Index" class="btn btn-secondary mt-3">Back to Tasks</a>
+
+@section Scripts {
+    <script>
+        var taskId = @ViewBag.TaskId;
+
+        $(document).ready(function () {
+            loadTaskDetails();
+            loadEmployees();
+        });
+
+        function loadTaskDetails() {
+            $.ajax({
+                url: apiBaseUrl + '/api/tasks/' + taskId,
+                type: 'GET',
+                success: function (data) {
+                    $('#title').text(data.title);
+                    $('#taskTitle').text(data.title);
+                    $('#description').text(data.description);
+                    $('#status').text(data.status).addClass('badge-info');
+                    $('#createdAt').text(new Date(data.createdAt).toLocaleDateString());
+                    displayTaskItems(data.tasksItems);
+                },
+                error: function (xhr) {
+                    var msg = 'Error loading task details';
+                    if (xhr.responseJSON && xhr.responseJSON.message) msg += ': ' + xhr.responseJSON.message;
+                    alert(msg);
+                }
+            });
+        }
+
+        function loadEmployees() {
+            $.ajax({
+                url: apiBaseUrl + '/api/employees',
+                type: 'GET',
+                success: function (data) {
+                    var opts = '<option value="">Select an employee</option>';
+                    var editOpts = '<option value="">Unassigned</option>';
+                    data.forEach(function (emp) {
+                        var name = emp.firstName + ' ' + emp.lastName;
+                        opts += '<option value="' + emp.employeeId + '">' + name + '</option>';
+                        editOpts += '<option value="' + emp.employeeId + '">' + name + '</option>';
+                    });
+                    $('#employeeId').html(opts);
+                    $('#editItemEmployee').html(editOpts);
+                },
+                error: function (xhr) {
+                    var msg = 'Error loading employees';
+                    if (xhr.responseJSON && xhr.responseJSON.message) msg += ': ' + xhr.responseJSON.message;
+                    console.error(msg);
+                }
+            });
+        }
+
+        function displayTaskItems(items) {
+            window._taskItems = items;
+            let html = '';
+            if (items.length === 0) {
+                html = '<div class="alert alert-info">No items yet</div>';
+            } else {
+                html += '<table class="table table-striped">';
+                html += '<thead><tr><th>Item Name</th><th>Status</th><th>Assigned To</th><th>Actions</th></tr></thead><tbody>';
+                items.forEach(function (item) {
+                    html += `
+                        <tr>
+                            <td>${item.itemName}</td>
+                            <td><span class="badge badge-secondary">${item.status}</span></td>
+                            <td>${item.employeeName || 'Unassigned'}</td>
+                            <td>
+                                <button class="btn btn-sm btn-warning" onclick="editTaskItem(${item.taskItemId})">Edit</button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteTaskItem(${item.taskItemId})">Delete</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                html += '</tbody></table>';
+            }
+            $('#taskItemsList').html(html);
+        }
+
+        function showAddItemForm() {
+            $('#addItemForm').show();
+        }
+
+        function hideAddItemForm() {
+            $('#addItemForm').hide();
+            $('#itemName').val('');
+            $('#employeeId').val('');
+        }
+
+        function addTaskItem() {
+            var data = {
+                taskId: taskId,
+                itemName: $('#itemName').val(),
+                employeeId: $('#employeeId').val() ? parseInt($('#employeeId').val()) : null
+            };
+
+            $.ajax({
+                url: apiBaseUrl + '/api/tasks/' + taskId + '/items',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function () {
+                    hideAddItemForm();
+                    loadTaskDetails();
+                },
+                error: function (xhr) {
+                    var msg = 'Error adding task item';
+                    if (xhr.responseJSON && xhr.responseJSON.message) msg += ': ' + xhr.responseJSON.message;
+                    alert(msg);
+                }
+            });
+        }
+
+        function deleteTaskItem(itemId) {
+            if (confirm('Are you sure?')) {
+                $.ajax({
+                    url: apiBaseUrl + '/api/taskitems/' + itemId,
+                    type: 'DELETE',
+                    success: function () {
+                        loadTaskDetails();
+                    },
+                    error: function (xhr) {
+                        var msg = 'Error deleting task item';
+                        if (xhr.responseJSON && xhr.responseJSON.message) msg += ': ' + xhr.responseJSON.message;
+                        alert(msg);
+                    }
+                });
+            }
+        }
+
+        function editTaskItem(itemId) {
+            $('#editItemId').val(itemId);
+            var items = window._taskItems || [];
+            var item = items.find(function (i) { return i.taskItemId === itemId; });
+            if (!item) return;
+
+            $('#editItemName').val(item.itemName);
+            $('#editItemStatus').val(item.status);
+
+            $('#editItemEmployee option').each(function () {
+                if ($(this).val() == item.employeeId) $(this).prop('selected', true);
+            });
+
+            $('#editItemModal').modal('show');
+        }
+
+        function saveTaskItem() {
+            var itemId = $('#editItemId').val();
+            var data = {
+                itemName: $('#editItemName').val(),
+                status: $('#editItemStatus').val(),
+                employeeId: $('#editItemEmployee').val() ? parseInt($('#editItemEmployee').val()) : null
+            };
+
+            $.ajax({
+                url: apiBaseUrl + '/api/taskitems/' + itemId,
+                type: 'PUT',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function () {
+                    $('#editItemModal').modal('hide');
+                    loadTaskDetails();
+                },
+                error: function (xhr) {
+                    var msg = 'Error updating task item';
+                    if (xhr.responseJSON && xhr.responseJSON.message) msg += ': ' + xhr.responseJSON.message;
+                    alert(msg);
+                }
+            });
+        }
+    </script>
+}
